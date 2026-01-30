@@ -1,0 +1,610 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lilia Neuro | 數位行銷戰略指揮中心</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@300;400;500;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body { font-family: 'Noto Sans TC', sans-serif; background-color: #f5f5f4; }
+        .sidebar-item { transition: all 0.3s ease; }
+        .sidebar-item:hover, .sidebar-item.active { background-color: #0f766e; color: white; }
+        .card-hover { transition: transform 0.2s; }
+        .card-hover:hover { transform: translateY(-3px); }
+        .fade-in { animation: fadeIn 0.4s ease-in-out; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f1f1f1; }
+        ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    </style>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        teal: { 850: '#115e59', 950: '#042f2e' },
+                        stone: { 50: '#fafaf9', 900: '#1c1917' }
+                    }
+                }
+            }
+        }
+    </script>
+</head>
+<body class="text-stone-800 h-screen flex overflow-hidden">
+
+    <!-- Sidebar Navigation -->
+    <aside class="w-64 bg-stone-900 text-stone-400 flex flex-col shadow-2xl z-20 hidden md:flex">
+        <div class="p-6 border-b border-stone-800">
+            <h1 class="text-2xl font-bold text-white tracking-wider flex items-center gap-2">
+                <i class="fa-solid fa-brain text-teal-500"></i> Lilia Neuro
+            </h1>
+            <p class="text-xs mt-2 text-stone-500">數位行銷戰略指揮中心</p>
+        </div>
+        
+        <nav class="flex-1 overflow-y-auto py-4">
+            <ul class="space-y-1">
+                <li>
+                    <button onclick="loadView('dashboard')" id="nav-dashboard" class="sidebar-item w-full text-left px-6 py-3 flex items-center gap-3 active">
+                        <i class="fa-solid fa-chart-pie w-5"></i> 戰略儀表板
+                    </button>
+                </li>
+                <li class="px-6 py-2 text-xs font-bold uppercase tracking-wider text-stone-600 mt-4">執行階段</li>
+                <li>
+                    <button onclick="loadView('phase1')" id="nav-phase1" class="sidebar-item w-full text-left px-6 py-3 flex items-center gap-3">
+                        <i class="fa-solid fa-layer-group w-5"></i> Phase 1: 信任基建
+                    </button>
+                </li>
+                <li>
+                    <button onclick="loadView('phase2')" id="nav-phase2" class="sidebar-item w-full text-left px-6 py-3 flex items-center gap-3">
+                        <i class="fa-solid fa-magnet w-5"></i> Phase 2: 名單獲客
+                    </button>
+                </li>
+                <li>
+                    <button onclick="loadView('phase3')" id="nav-phase3" class="sidebar-item w-full text-left px-6 py-3 flex items-center gap-3">
+                        <i class="fa-solid fa-bullseye w-5"></i> Phase 3: 轉化再行銷
+                    </button>
+                </li>
+                <li>
+                    <button onclick="loadView('phase4')" id="nav-phase4" class="sidebar-item w-full text-left px-6 py-3 flex items-center gap-3">
+                        <i class="fa-solid fa-users-rays w-5"></i> Phase 4: 留存與裂變
+                    </button>
+                </li>
+            </ul>
+        </nav>
+
+        <div class="p-4 border-t border-stone-800">
+            <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-full bg-teal-600 flex items-center justify-center text-white font-bold">DM</div>
+                <div>
+                    <div class="text-sm text-white font-medium">Digital Manager</div>
+                    <div class="text-xs text-stone-500">Strategy </div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- Mobile Header -->
+    <div class="md:hidden fixed top-0 w-full bg-stone-900 text-white z-30 p-4 flex justify-between items-center">
+        <div class="font-bold flex items-center gap-2"><i class="fa-solid fa-brain text-teal-500"></i> Lilia Neuro</div>
+        <button onclick="toggleMobileMenu()" class="text-stone-300"><i class="fa-solid fa-bars text-xl"></i></button>
+    </div>
+    
+    <!-- Mobile Menu Overlay -->
+    <div id="mobile-menu" class="fixed inset-0 bg-stone-900/95 z-40 hidden flex-col justify-center items-center text-white space-y-6">
+        <button onclick="mobileNav('dashboard')" class="text-xl font-bold">戰略儀表板</button>
+        <button onclick="mobileNav('phase1')" class="text-xl font-bold">Phase 1: 信任基建</button>
+        <button onclick="mobileNav('phase2')" class="text-xl font-bold">Phase 2: 名單獲客</button>
+        <button onclick="mobileNav('phase3')" class="text-xl font-bold">Phase 3: 轉化再行銷</button>
+        <button onclick="mobileNav('phase4')" class="text-xl font-bold">Phase 4: 留存與裂變</button>
+        <button onclick="toggleMobileMenu()" class="absolute top-4 right-4 text-2xl"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+
+    <!-- Main Content -->
+    <main class="flex-1 overflow-y-auto bg-stone-50 pt-16 md:pt-0 relative">
+        <header class="bg-white shadow-sm p-6 md:p-8 sticky top-0 z-10">
+            <div class="flex justify-between items-center">
+                <div>
+                    <h2 id="page-title" class="text-2xl font-bold text-stone-800">戰略儀表板</h2>
+                    <p id="page-subtitle" class="text-sm text-stone-500 mt-1">全案概況與關鍵績效指標</p>
+                </div>
+                <div class="hidden md:block">
+                    <span class="bg-teal-100 text-teal-800 text-xs font-bold px-3 py-1 rounded-full border border-teal-200">
+                        Status: 上市準備中
+                    </span>
+                </div>
+            </div>
+        </header>
+
+        <div id="content-area" class="p-6 md:p-8 max-w-7xl mx-auto pb-20">
+            <!-- Content injects here via JS -->
+        </div>
+    </main>
+
+    <!-- JavaScript Logic -->
+    <script>
+        // Data Store
+        const appData = {
+            budget: [50, 20, 20, 10], // Meta, Google, KOL, Tools
+            keywords: {
+                pain: ['失眠怎麼辦', '睡不著解決', '焦慮症狀', '專注力提升'],
+                comp: ['Muse 頭環評價', 'Oura Ring 缺點', '助眠耳機比較'],
+                tech: ['迷走神經刺激原理', '腦波儀有用嗎', '非侵入式治療']
+            }
+        };
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            loadView('dashboard');
+        });
+
+        // Mobile Menu Toggle
+        function toggleMobileMenu() {
+            const menu = document.getElementById('mobile-menu');
+            menu.classList.toggle('hidden');
+            menu.classList.toggle('flex');
+        }
+
+        function mobileNav(view) {
+            loadView(view);
+            toggleMobileMenu();
+        }
+
+        // View Router
+        function loadView(viewName) {
+            // Update Active State
+            document.querySelectorAll('.sidebar-item').forEach(el => el.classList.remove('active', 'bg-teal-600', 'text-white'));
+            const activeNav = document.getElementById(`nav-${viewName}`);
+            if(activeNav) activeNav.classList.add('active');
+
+            const content = document.getElementById('content-area');
+            const title = document.getElementById('page-title');
+            const subtitle = document.getElementById('page-subtitle');
+
+            // Render Views
+            if (viewName === 'dashboard') {
+                title.innerText = '戰略儀表板 (Dashboard)';
+                subtitle.innerText = '全案概況、KPI 與預算分配';
+                content.innerHTML = renderDashboardHTML();
+                initBudgetChart();
+            } else if (viewName === 'phase1') {
+                title.innerText = 'Phase 1: 基建與信任鋪墊';
+                subtitle.innerText = '上市前 1-2 個月 | SEO 護城河與追蹤設定';
+                content.innerHTML = renderPhase1HTML();
+            } else if (viewName === 'phase2') {
+                title.innerText = 'Phase 2: 名單獲客';
+                subtitle.innerText = '上市前 2 週 | 誘餌行銷與名單收集';
+                content.innerHTML = renderPhase2HTML();
+            } else if (viewName === 'phase3') {
+                title.innerText = 'Phase 3: 轉化再行銷';
+                subtitle.innerText = '正式上市 | 廣告投放與 ROAS 優化';
+                content.innerHTML = renderPhase3HTML();
+            } else if (viewName === 'phase4') {
+                title.innerText = 'Phase 4: 留存與裂變';
+                subtitle.innerText = '購買後 | LTV 延伸與 MGM 機制';
+                content.innerHTML = renderPhase4HTML();
+            }
+        }
+
+        // --- Render Functions ---
+
+        function renderDashboardHTML() {
+            return `
+                <div class="fade-in space-y-8">
+                    <!-- KPIs -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+                        <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-teal-500 card-hover">
+                            <div class="text-stone-400 text-xs font-bold uppercase mb-2">目標 ROAS</div>
+                            <div class="text-3xl font-bold text-stone-800">3.5 - 4.0</div>
+                            <div class="text-xs text-stone-500 mt-2">每投入 $1 賺回 $4</div>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-orange-500 card-hover">
+                            <div class="text-stone-400 text-xs font-bold uppercase mb-2">目標 CAC</div>
+                            <div class="text-3xl font-bold text-stone-800">< $3,000</div>
+                            <div class="text-xs text-stone-500 mt-2">獲客成本上限</div>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-blue-500 card-hover">
+                            <div class="text-stone-400 text-xs font-bold uppercase mb-2">目標 CVR</div>
+                            <div class="text-3xl font-bold text-stone-800">1.5%</div>
+                            <div class="text-xs text-stone-500 mt-2">高單價產品轉換基準</div>
+                        </div>
+                        <div class="bg-white p-6 rounded-xl shadow-sm border-l-4 border-stone-500 card-hover">
+                            <div class="text-stone-400 text-xs font-bold uppercase mb-2">產品定價</div>
+                            <div class="text-3xl font-bold text-stone-800">$12,000</div>
+                            <div class="text-xs text-stone-500 mt-2">新台幣 (含稅)</div>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        <!-- Budget Chart -->
+                        <div class="bg-white p-6 rounded-xl shadow-sm lg:col-span-1">
+                            <h3 class="font-bold text-stone-700 mb-4 border-b pb-2">預算分配建議</h3>
+                            <div class="h-64 relative">
+                                <canvas id="budgetChart"></canvas>
+                            </div>
+                            <div class="mt-4 text-center text-sm text-stone-500">
+                                重點投放：Meta (主動觸及) 與 Content (信任資產)
+                            </div>
+                        </div>
+
+                        <!-- Funnel Summary -->
+                        <div class="bg-white p-6 rounded-xl shadow-sm lg:col-span-2">
+                            <h3 class="font-bold text-stone-700 mb-4 border-b pb-2">AISAS 戰略漏斗</h3>
+                            <div class="space-y-4">
+                                <div class="flex items-center">
+                                    <div class="w-24 font-bold text-xs text-stone-500 uppercase">Attention</div>
+                                    <div class="flex-1 h-8 bg-stone-100 rounded-r-lg relative overflow-hidden group cursor-pointer">
+                                        <div class="absolute top-0 left-0 h-full bg-teal-600 w-full flex items-center px-4 text-white text-sm font-medium">Meta 廣告 / KOL 開箱</div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center">
+                                    <div class="w-24 font-bold text-xs text-stone-500 uppercase">Interest</div>
+                                    <div class="flex-1 h-8 bg-stone-100 rounded-r-lg relative overflow-hidden group">
+                                        <div class="absolute top-0 left-0 h-full bg-teal-500 w-[80%] flex items-center px-4 text-white text-sm font-medium">3D 原理動畫 / 誘餌白皮書</div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center">
+                                    <div class="w-24 font-bold text-xs text-stone-500 uppercase text-red-500">Search</div>
+                                    <div class="flex-1 h-8 bg-stone-100 rounded-r-lg relative overflow-hidden group border border-red-200">
+                                        <div class="absolute top-0 left-0 h-full bg-red-500 w-[60%] flex items-center px-4 text-white text-sm font-medium">SEO 科普文 / 醫師背書 / 論壇實測</div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center">
+                                    <div class="w-24 font-bold text-xs text-stone-500 uppercase">Action</div>
+                                    <div class="flex-1 h-8 bg-stone-100 rounded-r-lg relative overflow-hidden group">
+                                        <div class="absolute top-0 left-0 h-full bg-teal-600 w-[30%] flex items-center px-4 text-white text-sm font-medium">30天退費保證 / 分期付款</div>
+                                    </div>
+                                </div>
+                                <div class="flex items-center">
+                                    <div class="w-24 font-bold text-xs text-stone-500 uppercase">Share</div>
+                                    <div class="flex-1 h-8 bg-stone-100 rounded-r-lg relative overflow-hidden group">
+                                        <div class="absolute top-0 left-0 h-full bg-teal-700 w-[15%] flex items-center px-4 text-white text-sm font-medium">MGM 裂變 / 睡眠報告分享</div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderPhase1HTML() {
+            return `
+                <div class="fade-in grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- Tracking Checklist -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm">
+                        <div class="flex items-center justify-between mb-4 border-b pb-2">
+                            <h3 class="font-bold text-stone-700"><i class="fa-solid fa-list-check text-teal-500 mr-2"></i> 追蹤碼埋設檢核</h3>
+                        </div>
+                        <ul class="space-y-3">
+                            <li class="flex items-start gap-3 p-2 hover:bg-stone-50 rounded">
+                                <input type="checkbox" checked class="mt-1 w-4 h-4 text-teal-600 rounded focus:ring-teal-500">
+                                <div>
+                                    <div class="font-bold text-stone-700">Google Tag Manager (GTM)</div>
+                                    <div class="text-xs text-stone-500">容器代碼安裝完成</div>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-3 p-2 hover:bg-stone-50 rounded">
+                                <input type="checkbox" checked class="mt-1 w-4 h-4 text-teal-600 rounded focus:ring-teal-500">
+                                <div>
+                                    <div class="font-bold text-stone-700">GA4 關鍵事件</div>
+                                    <div class="text-xs text-stone-500">設定：加入購物車、結帳、購買</div>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-3 p-2 hover:bg-stone-50 rounded">
+                                <input type="checkbox" class="mt-1 w-4 h-4 text-teal-600 rounded focus:ring-teal-500">
+                                <div>
+                                    <div class="font-bold text-stone-700">Meta Pixel + CAPI</div>
+                                    <div class="text-xs text-stone-500 text-red-500">待完成：伺服器端事件串接 (iOS 對策)</div>
+                                </div>
+                            </li>
+                            <li class="flex items-start gap-3 p-2 hover:bg-stone-50 rounded">
+                                <input type="checkbox" class="mt-1 w-4 h-4 text-teal-600 rounded focus:ring-teal-500">
+                                <div>
+                                    <div class="font-bold text-stone-700">Hotjar / Clarity</div>
+                                    <div class="text-xs text-stone-500">熱圖與錄影工具</div>
+                                </div>
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- SEO Strategy -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm">
+                        <div class="flex items-center justify-between mb-4 border-b pb-2">
+                            <h3 class="font-bold text-stone-700"><i class="fa-solid fa-magnifying-glass text-teal-500 mr-2"></i> SEO 關鍵字佈局</h3>
+                        </div>
+                        <div class="space-y-4">
+                            <div>
+                                <h4 class="text-xs font-bold text-stone-400 uppercase mb-2">痛點喚醒 (Pain Points)</h4>
+                                <div class="flex flex-wrap gap-2">
+                                    ${appData.keywords.pain.map(k => `<span class="px-3 py-1 bg-red-50 text-red-600 text-sm rounded-full border border-red-100">${k}</span>`).join('')}
+                                </div>
+                            </div>
+                            <div>
+                                <h4 class="text-xs font-bold text-stone-400 uppercase mb-2">競品攔截 (Competitors)</h4>
+                                <div class="flex flex-wrap gap-2">
+                                    ${appData.keywords.comp.map(k => `<span class="px-3 py-1 bg-blue-50 text-blue-600 text-sm rounded-full border border-blue-100">${k}</span>`).join('')}
+                                </div>
+                            </div>
+                             <div>
+                                <h4 class="text-xs font-bold text-stone-400 uppercase mb-2">科技信任 (Technology)</h4>
+                                <div class="flex flex-wrap gap-2">
+                                    ${appData.keywords.tech.map(k => `<span class="px-3 py-1 bg-purple-50 text-purple-600 text-sm rounded-full border border-purple-100">${k}</span>`).join('')}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- KOL Strategy -->
+                    <div class="lg:col-span-2 bg-gradient-to-r from-stone-800 to-stone-900 text-white p-6 rounded-xl shadow-md">
+                        <h3 class="font-bold text-lg mb-2"><i class="fa-solid fa-rocket mr-2"></i> KOL/KOC 種子預熱計畫</h3>
+                        <p class="text-stone-300 text-sm mb-4">目標：上市當週製造「全網討論」聲量。</p>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                            <div class="bg-white/10 p-4 rounded backdrop-blur-sm border border-white/10">
+                                <div class="font-bold text-teal-400">20 位</div>
+                                <div class="text-sm">目標創作者數量</div>
+                            </div>
+                            <div class="bg-white/10 p-4 rounded backdrop-blur-sm border border-white/10">
+                                <div class="font-bold text-teal-400">科技/醫師/療癒</div>
+                                <div class="text-sm">鎖定領域</div>
+                            </div>
+                            <div class="bg-white/10 p-4 rounded backdrop-blur-sm border border-white/10">
+                                <div class="font-bold text-teal-400">產品寄送</div>
+                                <div class="text-sm">目前進度：準備中</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderPhase2HTML() {
+            return `
+                <div class="fade-in grid grid-cols-1 lg:grid-cols-3 gap-8">
+                    <!-- Funnel Visual -->
+                    <div class="lg:col-span-1 bg-white p-6 rounded-xl shadow-sm">
+                        <h3 class="font-bold text-stone-700 mb-6 text-center">誘餌行銷流程</h3>
+                        <div class="relative pl-8 space-y-8 before:absolute before:left-[19px] before:top-2 before:bottom-2 before:w-0.5 before:bg-stone-200">
+                            <div class="relative">
+                                <div class="absolute -left-[29px] w-6 h-6 rounded-full bg-teal-600 text-white flex items-center justify-center text-xs font-bold">1</div>
+                                <div class="bg-stone-50 border border-stone-200 p-4 rounded-lg">
+                                    <div class="font-bold text-stone-800">Meta 名單型廣告</div>
+                                    <div class="text-xs text-stone-500 mt-1">"你是睡不飽的工程師嗎？"</div>
+                                </div>
+                            </div>
+                            <div class="relative">
+                                <div class="absolute -left-[29px] w-6 h-6 rounded-full bg-teal-600 text-white flex items-center justify-center text-xs font-bold">2</div>
+                                <div class="bg-stone-50 border border-stone-200 p-4 rounded-lg">
+                                    <div class="font-bold text-stone-800">自動寄送誘餌</div>
+                                    <div class="text-xs text-stone-500 mt-1">PDF 白皮書 or $1,000 折扣</div>
+                                </div>
+                            </div>
+                            <div class="relative">
+                                <div class="absolute -left-[29px] w-6 h-6 rounded-full bg-teal-600 text-white flex items-center justify-center text-xs font-bold">3</div>
+                                <div class="bg-stone-50 border border-stone-200 p-4 rounded-lg">
+                                    <div class="font-bold text-stone-800">建立類似受眾</div>
+                                    <div class="text-xs text-stone-500 mt-1">Lookalike Audience (LAL)</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Email Drip -->
+                    <div class="lg:col-span-2 bg-white p-6 rounded-xl shadow-sm">
+                        <h3 class="font-bold text-stone-700 mb-6"><i class="fa-regular fa-envelope mr-2"></i> EDM 自動化預熱序列</h3>
+                        <div class="space-y-4">
+                            <div class="flex gap-4 p-4 border rounded-lg hover:shadow-md transition-shadow">
+                                <div class="bg-orange-100 text-orange-700 font-bold px-4 py-2 rounded h-fit">Day 0</div>
+                                <div>
+                                    <div class="font-bold text-stone-800">歡迎信 + 交付誘餌</div>
+                                    <p class="text-sm text-stone-600">寄出《2025 高效能人士睡眠修復指南》，建立第一印象。</p>
+                                </div>
+                            </div>
+                            <div class="flex gap-4 p-4 border rounded-lg hover:shadow-md transition-shadow">
+                                <div class="bg-orange-100 text-orange-700 font-bold px-4 py-2 rounded h-fit">Day 2</div>
+                                <div>
+                                    <div class="font-bold text-stone-800">痛點共鳴</div>
+                                    <p class="text-sm text-stone-600">「你也躺在床上腦袋轉不停嗎？」建立同理心連結。</p>
+                                </div>
+                            </div>
+                            <div class="flex gap-4 p-4 border rounded-lg hover:shadow-md transition-shadow">
+                                <div class="bg-orange-100 text-orange-700 font-bold px-4 py-2 rounded h-fit">Day 4</div>
+                                <div>
+                                    <div class="font-bold text-stone-800">解決方案 (Not Product, Solution)</div>
+                                    <p class="text-sm text-stone-600">介紹「主動神經干預」技術，教育市場。</p>
+                                </div>
+                            </div>
+                            <div class="flex gap-4 p-4 border rounded-lg hover:shadow-md transition-shadow">
+                                <div class="bg-teal-100 text-teal-800 font-bold px-4 py-2 rounded h-fit">Day 7</div>
+                                <div>
+                                    <div class="font-bold text-stone-800">上市倒數與早鳥優惠</div>
+                                    <p class="text-sm text-stone-600">製造稀缺性與急迫感。</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderPhase3HTML() {
+            return `
+                <div class="fade-in space-y-8">
+                    <!-- Platform Strategy Tabs -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm">
+                        <h3 class="font-bold text-stone-700 mb-4">平台廣告策略</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <!-- Meta -->
+                            <div class="border border-blue-100 bg-blue-50/50 rounded-xl p-5">
+                                <div class="flex items-center gap-2 mb-4">
+                                    <i class="fa-brands fa-facebook text-blue-600 text-xl"></i>
+                                    <span class="font-bold text-blue-800">Meta (FB/IG) - 視覺衝擊</span>
+                                </div>
+                                <ul class="space-y-2 text-sm text-stone-700">
+                                    <li><strong class="text-blue-700">Cold 受眾:</strong> 高爾夫、紅酒、投資興趣 (高含金量)。</li>
+                                    <li><strong class="text-blue-700">Warm 受眾:</strong> 官網停留 > 30秒、購物車未結帳。</li>
+                                    <li class="mt-2 pt-2 border-t border-blue-200">
+                                        <strong>素材必殺技:</strong> 3D 腦波平靜動畫、KOL 睡著表情特寫。
+                                    </li>
+                                </ul>
+                            </div>
+                            
+                            <!-- Google -->
+                            <div class="border border-orange-100 bg-orange-50/50 rounded-xl p-5">
+                                <div class="flex items-center gap-2 mb-4">
+                                    <i class="fa-brands fa-google text-orange-600 text-xl"></i>
+                                    <span class="font-bold text-orange-800">Google Ads - 收割意圖</span>
+                                </div>
+                                <ul class="space-y-2 text-sm text-stone-700">
+                                    <li><strong class="text-orange-700">品牌字:</strong> Lilia Neuro (保護流量)</li>
+                                    <li><strong class="text-orange-700">競品字:</strong> Muse 評價, Apple Watch 睡眠 (攔截)</li>
+                                    <li><strong class="text-orange-700">PMax:</strong> 自動化尋找高價值轉換用戶。</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Retargeting & Cart Recovery -->
+                    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                        <div class="lg:col-span-2 bg-white p-6 rounded-xl shadow-sm">
+                            <h3 class="font-bold text-stone-700 mb-4 text-red-600"><i class="fa-solid fa-cart-shopping mr-2"></i> 購物車棄單挽回流程</h3>
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+                                <div class="bg-stone-50 p-4 rounded border text-center">
+                                    <div class="text-xs text-stone-400 font-bold uppercase mb-1">1 小時後</div>
+                                    <div class="font-bold text-stone-800 mb-1">痛點喚醒</div>
+                                    <p class="text-xs text-stone-500">Email/簡訊: "別讓壓力跟著過夜"</p>
+                                </div>
+                                <div class="bg-stone-50 p-4 rounded border text-center">
+                                    <div class="text-xs text-stone-400 font-bold uppercase mb-1">24 小時後</div>
+                                    <div class="font-bold text-stone-800 mb-1">信任建立 (Q&A)</div>
+                                    <p class="text-xs text-stone-500">針對價格與原理進行解答</p>
+                                </div>
+                                <div class="bg-stone-50 p-4 rounded border text-center ring-2 ring-red-100">
+                                    <div class="text-xs text-stone-400 font-bold uppercase mb-1">48 小時後</div>
+                                    <div class="font-bold text-stone-800 mb-1">臨門一腳</div>
+                                    <p class="text-xs text-stone-500">提供 3% 微折扣或免運</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- The Killer Offer -->
+                        <div class="lg:col-span-1 bg-stone-900 text-white p-6 rounded-xl shadow-lg flex flex-col justify-center items-center text-center">
+                            <i class="fa-solid fa-shield-halved text-4xl text-teal-400 mb-4"></i>
+                            <h3 class="text-xl font-bold mb-2">風險逆轉 (Risk Reversal)</h3>
+                            <p class="text-stone-400 text-sm mb-4">消除 $12,000 抗性的唯一解藥</p>
+                            <div class="bg-teal-600 px-4 py-2 rounded font-bold">30 天無效全額退費</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderPhase4HTML() {
+            return `
+                <div class="fade-in grid grid-cols-1 lg:grid-cols-2 gap-8">
+                    <!-- Unboxing -->
+                    <div class="bg-white p-6 rounded-xl shadow-sm">
+                        <h3 class="font-bold text-stone-700 mb-4"><i class="fa-solid fa-box-open mr-2 text-teal-600"></i> 開箱與留存體驗</h3>
+                        <div class="space-y-4">
+                            <div class="flex items-start gap-3">
+                                <div class="bg-teal-100 p-2 rounded text-teal-700"><i class="fa-solid fa-qrcode"></i></div>
+                                <div>
+                                    <div class="font-bold text-stone-800">QR Code 引導</div>
+                                    <p class="text-sm text-stone-500">包裝內附卡片，掃碼進入 VIP Line 群組與教學影片。</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <div class="bg-teal-100 p-2 rounded text-teal-700"><i class="fa-brands fa-line"></i></div>
+                                <div>
+                                    <div class="font-bold text-stone-800">Line 自動關懷</div>
+                                    <p class="text-sm text-stone-500">Day 3: 確認配戴舒適度，減少初期退貨率。</p>
+                                </div>
+                            </div>
+                            <div class="flex items-start gap-3">
+                                <div class="bg-orange-100 p-2 rounded text-orange-700"><i class="fa-solid fa-repeat"></i></div>
+                                <div>
+                                    <div class="font-bold text-stone-800">耗材訂閱 (LTV)</div>
+                                    <p class="text-sm text-stone-500">Day 25: 提醒貼片效能下降，推送 8 折訂閱方案。</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- MGM Calculator -->
+                    <div class="bg-teal-50 border border-teal-100 p-6 rounded-xl shadow-sm">
+                        <h3 class="font-bold text-teal-900 mb-2"><i class="fa-solid fa-users mr-2"></i> MGM 裂變試算</h3>
+                        <p class="text-sm text-teal-700 mb-6">推薦人獲 3 個月貼片 (價值 $1800) | 被薦人獲 $1000 折扣</p>
+                        
+                        <div class="bg-white p-6 rounded-lg shadow-sm">
+                            <label class="block text-sm font-bold text-stone-700 mb-2">如果你成功推薦了...</label>
+                            <input type="range" min="1" max="10" value="3" class="w-full accent-teal-600 mb-4" oninput="updateMGM(this.value)">
+                            
+                            <div class="flex justify-between items-end border-b border-stone-100 pb-4 mb-4">
+                                <div>
+                                    <span id="friend-count" class="text-4xl font-bold text-teal-600">3</span>
+                                    <span class="text-stone-500 font-bold">位朋友</span>
+                                </div>
+                            </div>
+                            
+                            <div class="space-y-2">
+                                <div class="flex justify-between text-sm">
+                                    <span class="text-stone-600">你獲得貼片價值:</span>
+                                    <span class="font-bold text-stone-800" id="user-value">$5,400</span>
+                                </div>
+                                <div class="flex justify-between text-sm">
+                                    <span class="text-stone-600">朋友節省總額:</span>
+                                    <span class="font-bold text-stone-800" id="friend-value">$3,000</span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // --- Chart & Logic ---
+
+        function initBudgetChart() {
+            const ctx = document.getElementById('budgetChart');
+            if (ctx) {
+                new Chart(ctx, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Meta Ads (主動)', 'Google Ads (被動)', 'KOL/內容', '系統/工具'],
+                        datasets: [{
+                            data: appData.budget,
+                            backgroundColor: ['#0d9488', '#f97316', '#3b82f6', '#78716c'],
+                            borderWidth: 0,
+                            hoverOffset: 4
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: {
+                            legend: { position: 'right', labels: { usePointStyle: true, font: { family: "'Noto Sans TC', sans-serif" } } }
+                        }
+                    }
+                });
+            }
+        }
+
+        window.updateMGM = function(val) {
+            document.getElementById('friend-count').innerText = val;
+            // 假設 3個月貼片價值 $1800 (600*3)
+            document.getElementById('user-value').innerText = '$' + (val * 1800).toLocaleString();
+            document.getElementById('friend-value').innerText = '$' + (val * 1000).toLocaleString();
+        }
+
+    </script>
+</body>
+</html>
